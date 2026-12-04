@@ -9,7 +9,8 @@ const connectDB = require("./database/connectDB");
 const RequestLogger = require("./middlewares/logger");
 const errorhandler = require('./middlewares/errorHandler');
 
-const ArticleRoute = require('./routes/article.route');
+const ArticleRoutes = require('./routes/article.route');
+const UserRoutes = require('./routes/user.route');
 
 const app = express();
 const PORT = process.env.PORT || 3008;
@@ -21,7 +22,8 @@ app.use(express.json());
 
 app.use(RequestLogger);
 
-app.use('/api', ArticleRoute);
+app.use('/api', ArticleRoutes);
+app.use('/api/users/', UserRoutes);
 
 app.use(errorhandler);
 

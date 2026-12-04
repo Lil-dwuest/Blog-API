@@ -15,9 +15,16 @@ const articleSchema = new mongoose.Schema (
    minlength: 20
   },
 
+  comment: {
+   type: String,
+   optional: true,
+   minlength: 5
+  },
+
   author: {
-   type: String, 
-   default: 'Guest'
+   type: mongoose.Schema.Types.ObjectId, 
+   ref: "User",
+   required: true
   }
  },
  { timestamps: true }

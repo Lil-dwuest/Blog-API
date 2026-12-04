@@ -6,25 +6,26 @@ const postArticle = async (req, res, next) => {
  const articleSchema = Joi.object({
   title: Joi.string().min(5).required(),
   content: Joi.string().min(20).required(),
-  author: Joi.string().optional().default('Guest'),
+  comment: Joi.string().min(5).optional(),
  });
 
  
  const {error, value} = articleSchema.validate(req.body);
-
+ 
  if (error) {
   return res.status(400).json({
-    error,
+     message: error.details[0].message,
   });
  }
 
 try {
-  const {title, content, author} = value
+  const {title, content, comment, author} = value
 
   const newArticle = new ArticleModel({
-    title,
-    content,
-    author: author || 'Guest',
+    title: req.body.title,
+    content: req.body.content,
+    comment: req.body.comment,
+    author: req.user._id,
   });
   await newArticle.save();
 
@@ -37,12 +38,38 @@ try {
  }
 };
 
+const getArticleBySearch = async (req, res, next) => {
+  try {
+    const { title } = req.query;
+
+    if (!title) {
+      return res.status(400).json({
+        message: "Please provide a search term"
+      });
+    }
+
+    const todos = await Todo.find({
+      title: ({ })
+    })
+
+    res.status(200).json({
+      //message: "Search",
+      count: todos.length,
+      data: todos
+    });
+
+  } catch (error) {
+    next(error);
+  }
+};
+
 const getAllArticle = async (req, res, next) => {
  const { limit = 10, page = 1} = req.query;
 
  const skip = (page -1) * limit;
  try{
-  const articles = await ArticleModel.find({}).sort({createdAt: -1}).limit(limit).skip(skip)
+  console.log(req.user);
+  const articles = await ArticleModel.find({}).sort({createdAt: -1}).limit(limit).skip(skip).populate("author", "name _id email")
 
   return res.status(200).json({
    message: "Articles fetched",
@@ -78,6 +105,7 @@ const updateArticleById = async (req, res, next) => {
  const articleSchema = Joi.object({
   title: Joi.string().min(5).optional(),
   content: Joi.string().min(20).optional(),
+  comment: Joi.string().min(5).optional(),
   author: Joi.string().optional().optional()
  });
 
@@ -131,6 +159,7 @@ const deleteArticleById = async (req, res, next) => {
 
 module.exports = ({
   postArticle,
+  getArticleBySearch,
   getAllArticle,
   getArticleById,
   updateArticleById,
