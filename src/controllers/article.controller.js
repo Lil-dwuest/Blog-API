@@ -2,40 +2,27 @@ const Joi = require("joi")
 
 const ArticleModel = require("../models/article.model");
 
+
 const postArticle = async (req, res, next) => {
- const articleSchema = Joi.object({
-  title: Joi.string().min(5).required(),
-  content: Joi.string().min(20).required(),
-  comment: Joi.string().min(5).optional(),
- });
-
  
- const {error, value} = articleSchema.validate(req.body);
- 
- if (error) {
-  return res.status(400).json({
-     message: error.details[0].message,
-  });
- }
+  try {
+    const {title, content, comment, author} = value
 
-try {
-  const {title, content, comment, author} = value
+    const newArticle = new ArticleModel({
+      title: req.body.title,
+      content: req.body.content,
+      comment: req.body.comment,
+      author: req.user._id,
+    });
+    await newArticle.save();
 
-  const newArticle = new ArticleModel({
-    title: req.body.title,
-    content: req.body.content,
-    comment: req.body.comment,
-    author: req.user._id,
-  });
-  await newArticle.save();
-
-  res.status(200).json({
-   message: "Article Created",
-   data: newArticle
-  });
- } catch (error) {
-  next(error);
- }
+    res.status(200).json({
+    message: "Article Created",
+    data: newArticle
+    });
+  } catch (error) {
+    next(error);
+  }
 };
 
 const getArticleBySearch = async (req, res, next) => {
@@ -102,12 +89,6 @@ const getArticleById = async (req, res, next) => {
 };
 
 const updateArticleById = async (req, res, next) => {
- const articleSchema = Joi.object({
-  title: Joi.string().min(5).optional(),
-  content: Joi.string().min(20).optional(),
-  comment: Joi.string().min(5).optional(),
-  author: Joi.string().optional().optional()
- });
 
  const { error, value } = articleSchema.validate(req.body);
  if (error) {

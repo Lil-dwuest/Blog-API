@@ -2,20 +2,9 @@ const UserModel = require('../models/user.model');
 const Joi = require("joi");
 const jwt = require("jsonwebtoken");
 const bcrypt = require("bcrypt");
+const { hashPassword } = require('../utils/bcrypt');
 
-const registerUser = async (req, res, next) => {
- 
- const registerSchema = Joi.object({
-  name: Joi.string().min(2).required(),
-  email: Joi.string().email().required(),
-  password: Joi.string().required()
- });
-
- const {error} = registerSchema.validate(req.body);
- if (error) {
-  return res.status(400).json({message: error.details[0].message})
- }
- 
+const registerUser = async (req, res, next) => { 
  try {
   const {email, password, name} = req.body
 
@@ -25,8 +14,7 @@ const registerUser = async (req, res, next) => {
     return res.status(400).json({message: "User already exist"})
   }
 
-  const salt = await bcrypt.genSalt(12);
-  const hashed = await bcrypt.hash(password, salt);
+  await hashPassword(password);
 
   const user = new UserModel({
    email: email,
@@ -45,16 +33,6 @@ const registerUser = async (req, res, next) => {
 };
 
 const LoginUser = async (req, res, next) => {
- const LoginSchema = Joi.object({
-   email: Joi.string().email().required(),
-   password: Joi.string().required()
- });
-
- const {error} = LoginSchema.validate(req.body);
- if (error) {
-  return res.status(400).json({message: error.details[0].message})
- }
-
  try {
   const {email, password} = req.body
 
